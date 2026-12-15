@@ -1370,9 +1370,7 @@ window.PREF_HOTELS={"1": [{"cat": "hotel", "ja": "ラビスタ函館ベイ", "en
 
         applyLang("ja", false);
         mount(nationalView());
-      })();
-    
-        /* ===== 都道府県の検索窓＋説明を英語で読み上げ (v11) ===== */
+/* ===== 都道府県の検索窓＋説明を英語で読み上げ (v11) ===== */
         (function () {
           var input = document.getElementById("map-search-input");
           var box = document.getElementById("map-search-results");
@@ -1429,16 +1427,37 @@ window.PREF_HOTELS={"1": [{"cat": "hotel", "ja": "ラビスタ函館ベイ", "en
             stopSpeak();
             var text = ((b.getAttribute("data-en") || "") + ". " + (b.getAttribute("data-descen") || "")).trim();
             if (!text) return;
-            var u = new SpeechSynthesisUtterance(text);
-            u.lang = "en-US";
-            u.rate = 1.0;
             speakingBtn = b;
             b.classList.add("is-on");
-            u.onend = function () { if (speakingBtn === b) { b.classList.remove("is-on"); speakingBtn = null; } };
-            u.onerror = u.onend;
-            window.speechSynthesis.speak(u);
+            var parts = [];
+            var chunks = text.match(/[^.!?]+[.!?]+["']?\s*|[^.!?]+$/g) || [text];
+            chunks.forEach(function (s) {
+              s = s.trim();
+              while (s.length > 200) {
+                var cut = s.lastIndexOf(",", 200);
+                if (cut < 80) cut = s.lastIndexOf(" ", 200);
+                if (cut < 80) cut = 200;
+                parts.push(s.slice(0, cut + 1).trim());
+                s = s.slice(cut + 1).trim();
+              }
+              if (s) parts.push(s);
+            });
+            if (!parts.length) parts = [text];
+            parts.forEach(function (p, idx) {
+              var u = new SpeechSynthesisUtterance(p);
+              u.lang = "en-US";
+              u.rate = 1.0;
+              if (idx === parts.length - 1) {
+                u.onend = function () { if (speakingBtn === b) { b.classList.remove("is-on"); speakingBtn = null; } };
+                u.onerror = u.onend;
+              }
+              window.speechSynthesis.speak(u);
+            });
           });
         })();
+      })();
+    
+
 
 </script>
   </body>
