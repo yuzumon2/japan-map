@@ -264,7 +264,32 @@
       .saved-meta { color: var(--sub); font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
       .saved-remove { flex: none; font-size: 15px; font-weight: 700; min-height: 40px; padding: 6px 12px; }
       @media print { .save-btn, #saved-open-btn { display: none; } }
-    </style>
+    
+      /* ===== 検索窓（都道府県名）＋英語で聞くボタン (v11) ===== */
+      .search-wrap { margin: 12px 0 16px; }
+      #map-search-input {
+        width: 100%; font-size: 17px; padding: 12px 14px;
+        border-radius: 12px; border: 1px solid var(--line);
+        background: var(--panel); color: inherit;
+      }
+      #map-search-results { display: grid; gap: 6px; margin-top: 8px; }
+      #map-search-results[hidden] { display: none; }
+      .msr-item {
+        display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+        text-align: left; padding: 10px 12px; border-radius: 10px;
+        border: 1px solid var(--line); background: var(--panel); color: inherit; cursor: pointer;
+      }
+      .msr-name { font-weight: 700; font-size: 16px; overflow-wrap: anywhere; }
+      .msr-sub { color: var(--sub); font-size: 13px; flex: none; }
+      .msr-none { padding: 10px 12px; color: var(--sub); }
+      .speak-btn {
+        margin-top: 8px; font-size: 15px; font-weight: 700; min-height: 40px;
+        padding: 6px 14px; border-radius: 10px;
+        border: 1px solid var(--line); background: var(--panel); color: inherit; cursor: pointer;
+      }
+      .speak-btn.is-on { background: #c0392b; color: #fff; border-color: #c0392b; }
+      @media print { .search-wrap, .speak-btn { display: none; } }
+</style>
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="日本地図" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -278,6 +303,12 @@
       </div>
 
       <h1 id="page-title">日本地図（47都道府県）</h1>
+
+      <div class="search-wrap">
+        <input id="map-search-input" type="search" autocomplete="off" placeholder="都道府県を検索（例：北海道、京都、Kyoto）" aria-label="都道府県を検索 / Search prefectures" />
+        <div id="map-search-results" hidden></div>
+      </div>
+
 
       <div class="layout">
         <div class="map-wrap">
@@ -1037,6 +1068,7 @@ window.PREF_HOTELS={"1": [{"cat": "hotel", "ja": "ラビスタ函館ベイ", "en
                   esc(savedNow ? s.saved : s.save) + "</button>" +
               '<div class="gallery-more" id="' + moreId + '" hidden>' +
                 '<p class="gallery-desc">' + esc(desc) + "</p>" +
+                '<button type="button" class="speak-btn" data-en="' + esc(item.en || "") + '" data-descen="' + esc(item.descEn || "") + '">' + (ja ? "\U0001F50A 英語で聞く" : "\U0001F50A Listen in English") + "</button>" +
                 (links ? '<div class="gallery-links">' + links + "</div>" : "") +
               "</div>" +
             "</figcaption></figure>";
@@ -1341,6 +1373,75 @@ window.PREF_HOTELS={"1": [{"cat": "hotel", "ja": "ラビスタ函館ベイ", "en
         applyLang("ja", false);
         mount(nationalView());
       })();
-    </script>
+    
+        /* ===== 都道府県の検索窓＋説明を英語で読み上げ (v11) ===== */
+        (function () {
+          var input = document.getElementById("map-search-input");
+          var box = document.getElementById("map-search-results");
+          var PH = { ja: "都道府県を検索（例：北海道、京都、Kyoto）", en: "Search prefectures (e.g. Hokkaido, Kyoto)" };
+          var NONE = { ja: "見つかりませんでした", en: "No matches found" };
+          if (input && box) {
+            function setPh() { input.placeholder = PH[lang] || PH.ja; }
+            setPh();
+            var _al = applyLang;
+            applyLang = function (n, r) { _al(n, r); setPh(); if (input.value.trim()) runSearch(); };
+            var results = [];
+            function runSearch() {
+              var q = input.value.trim().toLowerCase();
+              results = [];
+              box.innerHTML = "";
+              if (!q) { box.hidden = true; return; }
+              var words = q.split(/\s+/);
+              results = prefs.filter(function (p) {
+                var keys = (p.name + " " + p.fullEn + " " + p.nameEn + " " + p.capital + " " + p.capitalEn + " " + p.region + " " + (REGION_EN[p.region] || "")).toLowerCase();
+                return words.every(function (w) { return keys.indexOf(w) >= 0; });
+              }).slice(0, 20);
+              if (!results.length) {
+                box.innerHTML = '<div class="msr-none">' + esc(NONE[lang] || NONE.ja) + "</div>";
+                box.hidden = false;
+                return;
+              }
+              box.innerHTML = results.map(function (p, i) {
+                var name = lang === "ja" ? p.name : p.fullEn;
+                var sub = lang === "ja" ? (REGION_EN[p.region] || p.region) : p.name;
+                return '<button type="button" class="msr-item" data-i="' + i + '"><span class="msr-name">' + esc(name) + '</span><span class="msr-sub">' + esc(sub) + "</span></button>";
+              }).join("");
+              box.hidden = false;
+            }
+            input.addEventListener("input", runSearch);
+            input.addEventListener("keydown", function (ev) {
+              if (ev.key === "Enter" && results.length) { ev.preventDefault(); box.hidden = true; select(results[0].id, true); }
+            });
+            box.addEventListener("click", function (ev) {
+              var b = ev.target.closest ? ev.target.closest(".msr-item") : null;
+              if (b) { box.hidden = true; select(results[Number(b.getAttribute("data-i"))].id, true); }
+            });
+          }
+          /* --- 説明を英語で読み上げる --- */
+          var speakingBtn = null;
+          function stopSpeak() {
+            if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+            if (speakingBtn) { speakingBtn.classList.remove("is-on"); speakingBtn = null; }
+          }
+          detailEl.addEventListener("click", function (ev) {
+            var b = ev.target.closest ? ev.target.closest(".speak-btn") : null;
+            if (!b) return;
+            if (!("speechSynthesis" in window)) return;
+            if (speakingBtn === b && window.speechSynthesis.speaking) { stopSpeak(); return; }
+            stopSpeak();
+            var text = ((b.getAttribute("data-en") || "") + ". " + (b.getAttribute("data-descen") || "")).trim();
+            if (!text) return;
+            var u = new SpeechSynthesisUtterance(text);
+            u.lang = "en-US";
+            u.rate = 1.0;
+            speakingBtn = b;
+            b.classList.add("is-on");
+            u.onend = function () { if (speakingBtn === b) { b.classList.remove("is-on"); speakingBtn = null; } };
+            u.onerror = u.onend;
+            window.speechSynthesis.speak(u);
+          });
+        })();
+
+</script>
   </body>
 </html>
