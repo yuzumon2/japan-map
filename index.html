@@ -278,26 +278,6 @@
       </div>
 
       <h1 id="page-title">日本地図（47都道府県）</h1>
-      <p class="lead" id="page-lead">
-        47の都道府県に分かれた地図です。色は地方ごとに分かれています。
-        地図の丸い印をタップするか、下の県名を押すと、その県の名所・名物の食べ物・峠や古い道・お祭り・陶芸や包丁などの伝統工芸・伝統舞踊や歌舞伎などの伝統芸能・伝統文化の場所、その県ゆかりの漫画家とアニメのキャラクターと、Googleの評価が4.0以上で食べ放題（バイキング）が自慢のホテル（食べ放題がないところは外観の綺麗なホテル）を各県3軒ずつ、写真で出します（北海道は29枚、宮城県は25枚、福島県は21枚、山形県は17枚、新潟県は24点、茨城県は20枚、栃木県は19枚、群馬県は20点、石川県は34枚、千葉県は23枚、神奈川県は26枚、山梨県は26枚、静岡県は東部・中部・西部に分けて53枚、岐阜県は21枚、愛知県は27枚、福井県は24枚、岩手県は17枚、富山県は19枚、埼玉県は29枚、東京都は地区ごとに分けて52点、三重県は29枚、滋賀県は30枚、京都府は42枚、奈良県は26枚、大阪府は26枚、和歌山県は22枚、兵庫県は26枚、徳島県は19枚、香川県は29枚、高知県は26枚、愛媛県は21枚、鳥取県は20枚、岡山県は22枚、広島県は19枚、山口県は27点、福岡県は26枚、長崎県は30枚、佐賀県は27点、大分県は29枚、熊本県は24枚、宮崎県は22枚、鹿児島県は24枚、沖縄県は28枚、青森県は17枚、ほかの県は16枚）。
-        地図は指やマウスで動かしたり、大きくしたりできます。
-      </p>
-
-      <button id="okinawa-btn" type="button">沖縄県の写真・資料を見る（28枚）</button>
-      <button id="kagoshima-btn" type="button">鹿児島県の写真・資料を見る（24枚）</button>
-        <button id="miyazaki-btn" type="button">宮崎県の写真・資料を見る（22枚）</button>
-      <button id="kumamoto-btn" type="button">熊本県の写真・資料を見る（24枚）</button>
-      <button id="oita-btn" type="button">大分県の写真・資料を見る（29枚）</button>
-      <button id="fukuoka-btn" type="button">福岡県の写真・資料を見る（26枚）</button>
-      <button id="yamaguchi-btn" type="button">山口県の写真・資料を見る（27点）</button>
-      <button id="tokyo-btn" type="button">東京都の写真・資料を見る（52点）</button>
-      <button id="gunma-btn" type="button">群馬県の写真・資料を見る（20点）</button>
-      <button id="niigata-btn" type="button">新潟県の写真・資料を見る（24点）</button>
-      <button id="hyogo-btn" type="button">兵庫県の写真・資料を見る（26枚）</button>
-      <button id="saga-btn" type="button">佐賀県の写真・資料を見る（27点）</button>
-      <button id="nagasaki-btn" type="button">長崎県の写真・資料を見る（30枚）</button>
-      <button id="hokkaido-btn" type="button">北海道の写真・資料を見る（29枚）</button>
 
       <div class="layout">
         <div class="map-wrap">
@@ -1269,27 +1249,12 @@ window.PREF_HOTELS={"1": [{"cat": "hotel", "ja": "ラビスタ函館ベイ", "en
           document.getElementById("lang-ja").setAttribute("aria-pressed", String(lang === "ja"));
           document.getElementById("lang-en").setAttribute("aria-pressed", String(lang === "en"));
           document.getElementById("page-title").textContent = s.title;
-          document.getElementById("page-lead").textContent = s.lead;
           mapEl.setAttribute("aria-label", s.mapLabel);
           document.getElementById("fallback-text").innerHTML = s.fallback;
           document.getElementById("sel-heading").textContent = s.selHeading;
           document.getElementById("sel-region-label").textContent = s.regionLabel;
           document.getElementById("sel-capital-label").textContent = s.capitalLabel;
           document.getElementById("reset-btn").textContent = s.reset;
-          document.getElementById("okinawa-btn").textContent = s.okinawaBtn;
-          document.getElementById("kagoshima-btn").textContent = s.kagoshimaBtn;
-          document.getElementById("miyazaki-btn").textContent = s.miyazakiBtn;
-          document.getElementById("kumamoto-btn").textContent = s.kumamotoBtn;
-          document.getElementById("oita-btn").textContent = s.oitaBtn;
-          document.getElementById("fukuoka-btn").textContent = s.fukuokaBtn;
-          document.getElementById("yamaguchi-btn").textContent = s.yamaguchiBtn;
-          document.getElementById("tokyo-btn").textContent = s.tokyoBtn;
-          document.getElementById("gunma-btn").textContent = s.gunmaBtn;
-          document.getElementById("niigata-btn").textContent = s.niigataBtn;
-          document.getElementById("hyogo-btn").textContent = s.hyogoBtn;
-          document.getElementById("hokkaido-btn").textContent = s.hokkaidoBtn;
-          document.getElementById("nagasaki-btn").textContent = s.nagasakiBtn;
-          document.getElementById("saga-btn").textContent = s.sagaBtn;
           document.getElementById("legend-heading").textContent = s.legendHeading;
           document.getElementById("saved-heading").textContent = s.savedHeading;
           document.getElementById("saved-hint").textContent = s.savedHint;
@@ -1330,60 +1295,6 @@ window.PREF_HOTELS={"1": [{"cat": "hotel", "ja": "ラビスタ函館ベイ", "en
         });
         document.getElementById("lang-en").addEventListener("click", function () {
           if (lang !== "en") applyLang("en", true);
-        });
-
-        document.getElementById("okinawa-btn").addEventListener("click", function () {
-          select(47, true);
-        });
-        document.getElementById("kagoshima-btn").addEventListener("click", function () {
-          select(46, true);
-        });
-        document.getElementById("miyazaki-btn").addEventListener("click", function () {
-          select(45, true);
-        });
-
-        document.getElementById("kumamoto-btn").addEventListener("click", function () {
-          select(43, true);
-        });
-
-        document.getElementById("oita-btn").addEventListener("click", function () {
-          select(44, true);
-        });
-
-        document.getElementById("fukuoka-btn").addEventListener("click", function () {
-          select(40, true);
-        });
-
-        document.getElementById("yamaguchi-btn").addEventListener("click", function () {
-          select(35, true);
-        });
-
-        document.getElementById("tokyo-btn").addEventListener("click", function () {
-          select(13, true);
-        });
-
-        document.getElementById("gunma-btn").addEventListener("click", function () {
-          select(10, true);
-        });
-
-        document.getElementById("niigata-btn").addEventListener("click", function () {
-          select(15, true);
-        });
-
-        document.getElementById("hyogo-btn").addEventListener("click", function () {
-          select(28, true);
-        });
-
-        document.getElementById("hokkaido-btn").addEventListener("click", function () {
-          select(1, true);
-        });
-
-        document.getElementById("nagasaki-btn").addEventListener("click", function () {
-          select(42, true);
-        });
-
-        document.getElementById("saga-btn").addEventListener("click", function () {
-          select(41, true);
         });
 
         document.getElementById("reset-btn").addEventListener("click", function () {
