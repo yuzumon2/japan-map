@@ -52,13 +52,13 @@
       }
       @media (prefers-color-scheme: dark) { #okinawa-btn, #kagoshima-btn, #miyazaki-btn, #kumamoto-btn, #oita-btn, #fukuoka-btn, #yamaguchi-btn, #tokyo-btn, #gunma-btn, #niigata-btn, #hyogo-btn, #hokkaido-btn, #nagasaki-btn, #saga-btn { color: #0c1a24; } }
       .lang-toggle {
-        display: flex; gap: 0; margin: 0 0 16px; max-width: 460px;
-        border: 2px solid var(--accent); border-radius: 999px; overflow: hidden;
-        background: var(--panel);
+        display: flex; flex-wrap: wrap; gap: 2px; margin: 0 0 16px; max-width: 460px;
+        border: 2px solid var(--accent); border-radius: 24px; overflow: hidden;
+        background: var(--accent);
       }
       .lang-toggle button {
-        flex: 1; border: 0; border-radius: 0; background: transparent;
-        font-size: 20px; font-weight: 700; min-height: 54px; padding: 10px 8px;
+        flex: 1 1 30%; border: 0; border-radius: 0; background: var(--panel);
+        font-size: 18px; font-weight: 700; min-height: 54px; padding: 10px 4px;
       }
       .lang-toggle button[aria-pressed="true"] { background: var(--accent); color: #fff; }
       @media (prefers-color-scheme: dark) {
