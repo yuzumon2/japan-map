@@ -296,7 +296,8 @@
       .speak-btn.is-on { background: #c0392b; color: #fff; border-color: #c0392b; }
       @media print { .search-wrap, .speak-btn { display: none; } }
 </style>
-  </head>
+  <!-- BUILD_ID:202701011430 -->
+</head>
   <body>
     <main>
       <div class="lang-toggle" role="group" aria-label="言語 / Language">
@@ -1676,5 +1677,14 @@ window.PREF_GUIDE={"1": {"spots": [["小樽運河", "Otaru Canal", "石造りの
 
 
 </script>
-  </body>
+  <script>
+(function(){try{
+  fetch(location.href.split('#')[0].split('?')[0], {cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
+    var m = t.match(/BUILD_ID:(\d+)/); if(!m) return;
+    var cur = (document.documentElement.innerHTML.match(/BUILD_ID:(\d+)/)||[])[1];
+    if (cur && m[1] !== cur && !sessionStorage.getItem('upd_'+m[1])) { sessionStorage.setItem('upd_'+m[1],'1'); location.reload(); }
+  }).catch(function(){});
+}catch(e){}})();
+</script>
+</body>
 </html>
