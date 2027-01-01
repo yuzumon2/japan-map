@@ -977,14 +977,36 @@ window.PREF_GUIDE={"1": {"spots": [["小樽運河", "Otaru Canal", "石造りの
           };
         }
 
+        function ferryPortNameAt(lon, lat, en) {
+          for (var i = 0; i < FERRY_PORTS.length; i++) {
+            var p = FERRY_PORTS[i];
+            if (Math.abs(p[2] - lon) < 0.02 && Math.abs(p[3] - lat) < 0.02) return en ? p[1] : p[0];
+          }
+          return "";
+        }
+
         function ferryPortGeoJSON() {
           return {
             type: "FeatureCollection",
             features: FERRY_PORTS.map(function (a) {
+              var destsJa = [], destsEn = [];
+              FERRY_ROUTES.forEach(function (r) {
+                var on = false;
+                r.pts.forEach(function (pt) {
+                  if (Math.abs(pt[0] - a[2]) < 0.02 && Math.abs(pt[1] - a[3]) < 0.02) on = true;
+                });
+                if (!on) return;
+                r.pts.forEach(function (pt) {
+                  if (Math.abs(pt[0] - a[2]) < 0.02 && Math.abs(pt[1] - a[3]) < 0.02) return;
+                  var nj = ferryPortNameAt(pt[0], pt[1], false);
+                  var ne = ferryPortNameAt(pt[0], pt[1], true);
+                  if (nj && destsJa.indexOf(nj) < 0) { destsJa.push(nj); destsEn.push(ne); }
+                });
+              });
               return {
                 type: "Feature",
                 geometry: { type: "Point", coordinates: [a[2], a[3]] },
-                properties: { kind: "ferryport", nameJa: a[0], nameEn: a[1] }
+                properties: { kind: "ferryport", nameJa: a[0], nameEn: a[1], routesJa: destsJa.join("・"), routesEn: destsEn.join(", ") }
               };
             })
           };
@@ -1108,6 +1130,15 @@ window.PREF_GUIDE={"1": {"spots": [["小樽運河", "Otaru Canal", "石造りの
                 return lang === "ja" ? pr.nameJa : pr.nameEn;
               }
               if (pr.kind === "road") {
+                return lang === "ja" ? pr.nameJa : pr.nameEn;
+              }
+              if (pr.kind === "ferryport") {
+                if (!pr.routesJa) return lang === "ja" ? pr.nameJa : pr.nameEn;
+                return lang === "ja"
+                  ? pr.nameJa + "（→ " + pr.routesJa + "）"
+                  : pr.nameEn + " (\u2192 " + pr.routesEn + ")";
+              }
+              if (pr.kind === "ferry" || pr.kind === "ferryship") {
                 return lang === "ja" ? pr.nameJa : pr.nameEn;
               }
               if (!pr.name) return "";
